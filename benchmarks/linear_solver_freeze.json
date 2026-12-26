@@ -1,0 +1,34 @@
+{
+  "version": "Compositional linear 1",
+  "source_sha256_lf": {
+    "core/variable_cpr.py": "d9585081902c996ac50c6c641ebb2a1c43c49e7fb9fe3283eb1e9594f1f244b4",
+    "core/variable.cpp": "00a9fff0b407fa470716c1564f04c3256cbaa087a2922b2ca9529cc09f3dbc28",
+    "core/build_variable.cmd": "8d458295fc0800e7bf25eafaddda770177b7b649aa89dea9f4b04e7490d2185c",
+    "core/fgmres.py": "7c6c6e332eb7197700017eed0bd174d12018ce306148482e2a24ce1f7140a9db",
+    "core/fixed_csr.py": "24cd588d712000b69be2d09993406bfd1e6a4da63eda63ee8f84ad10495df694",
+    "core/linear_solver.py": "2fd3d3529486cd45d4d6dccf64d1a7527a26c2b9d077856e73a68f5c0a43ad64",
+    "core/solver_options.py": "e0bc7bf8b6039a374e9f13c5f72eb2dc361cf381edfe15094f2dd4843b164fa8",
+    "compositional/report.py": "1e3faa9b15217df1fda89bf25c067da80967dfe465917158afb9da997ce826a6",
+    "pvtstudio/batch.cpp": "ba4a60077929ffa0ee01b59a4feb4761c4c98d882ff62b8ae72babdecff0b95b",
+    "pvtstudio/build_batch.cmd": "74dc1c0597def5db21db22368648406e42bf7fabec000eeabc13943f94c37c9f",
+    "compositional/assembly.py": "bdac6c4a978446ac054b90e2e60fd5c016805eed39a593258ab38cc3162f6a09",
+    "core/rock_fluid.py": "9ef4b4f3a75f20a3806dbefcf2946b07d2ba0f7b9c6eec5b77d99149e131c1ed",
+    "core/wells.py": "e55f715e0dc245c6b282f7e7dbc08252608daab260979c0b23c8a0308efbc285"
+  },
+  "windows_x64_sha256": {
+    "core/variable.dll": "8a3f6b18c69d98fd13fba971381532ccc7aaba66489544c0dde48a9e8849eeab",
+    "pvtstudio/batch.dll": "3bef986cd3bf0be835ec2291b4a2e3ba97fe36173700cc583c1be179c30cb604"
+  },
+  "reference_environment": {
+    "python": "3.12.3",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "packages": {
+      "numpy": "2.2.6",
+      "scipy": "1.18.1",
+      "pyamg": "5.4.1",
+      "threadpoolctl": "3.6.0"
+    },
+    "threads": 6,
+    "blas_threads": 1
+  }
+}

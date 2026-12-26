@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+name = "minisim"
+version = "0.1.0a0"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.23", "scipy>=1.12", "pyamg>=5.2", "threadpoolctl>=3"]
+
+[project.scripts]
+minisim = "minisim.run_cli:main"
+
+[project.optional-dependencies]
+display = ["pywebview>=6"]
+
+[tool.setuptools]
+include-package-data = false
+packages = ["minisim", "minisim.core", "minisim.fracstudio", "minisim.pvtstudio", "minisim.compositional"]
+package-dir = {minisim = "."}
+
+[tool.setuptools.package-data]
+"minisim" = [
+  "cases/COMP_Depletion/COMP_Depletion.dat", "cases/COMP_Depletion/fluid.json",
+  "cases/COMP_CO2/COMP_CO2.dat", "cases/COMP_CO2/fluid.json",
+  "cases/COMP_Water/COMP_Water.dat", "cases/COMP_Water/fluid.json",
+  "cases/COMP_Condensate/COMP_Condensate.dat", "cases/COMP_Condensate/fluid.json",
+  "skills/minisim/SKILL.md", "skills/minisim/scripts/check_run.py", "skills/minisim/agents/openai.yaml"
+]
+"minisim.compositional" = ["skills/minisim-compositional/SKILL.md", "skills/minisim-compositional/agents/openai.yaml"]
+"minisim.core" = ["fast.cpp", "fluid_kernels.h", "build_fast.cmd", "variable.cpp", "build_variable.cmd"]
+"minisim.fracstudio" = ["constraints.schema.json"]
+"minisim.pvtstudio" = ["cases/binary.dat", "skills/minisim-pvt/SKILL.md", "skills/minisim-pvt/agents/openai.yaml", "batch.cpp", "build_batch.cmd"]

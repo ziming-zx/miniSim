@@ -1,0 +1,4 @@
+interface:
+  display_name: "miniSim"
+  short_description: "Build, run and verify miniSim reservoir models"
+  default_prompt: "Use $minisim to run a black-oil case and check convergence and component balance."

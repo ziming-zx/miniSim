@@ -1,0 +1,5 @@
+{
+  "box": {"shape": [3, 1, 1], "size": [54, 14, 6]},
+  "main": {"method": "lgr", "n_stages": 1, "half_length": 7, "height": 6},
+  "well": {"duration": 8640, "report_steps": 2}
+}

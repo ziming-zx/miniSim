@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>miniSim Display</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head><body>
+<aside>
+<header><b>mini<span>Sim</span> Display</b> <small id="model">OIL / WATER</small></header>
+<section><button id="open" disabled title="Open .dat or manifest.json">Open .dat</button><button id="load" disabled>Load results</button></section>
+<select id="library" aria-label="Open bundled miniSim case" disabled><option value="">Choose a case…</option></select>
+<strong id="filename">Case editor</strong>
+<div id="editor"></div>
+<footer><div id="files"><button id="save" disabled>Save .dat</button><button id="copy" disabled>Save as…</button></div>
+<label id="solverLabel">Linear solver <select id="solver" disabled></select></label>
+<button id="run" disabled>Run simulation</button>
+<progress id="progress" value="0" max="1"></progress><div id="status" role="status">Starting simulator…</div></footer>
+</aside>
+<main>
+<header><div><strong id="title">Reservoir</strong><div id="source">Run a case or load results</div></div>
+<div id="zControl" hidden>
+<label for="zScale">Z scale</label>
+<input id="zScale" type="range" min="0.1" max="20" step="0.1">
+<output id="zValue" for="zScale"></output>
+<button id="zActual" title="True vertical scale">1×</button>
+<button id="zAuto" title="Restore the model's automatic vertical scale">Auto</button>
+</div>
+<button id="charts" disabled>2D Results</button>
+<select id="property" aria-label="Property" disabled></select><button id="reset" disabled>Fit view</button></header>
+<section id="report" hidden>
+<select id="well" aria-label="Well"></select>
+<select id="mode" aria-label="Report"><option>Rates · Sm³/d</option><option>Cumulative · Sm³</option></select>
+<div>Oil <b id="oil"></b></div><div>Water <b id="water"></b></div>
+<div>Water inj. <b id="injection"></b></div><div>Water cut <b id="cut"></b></div>
+<div class="gas">Total gas <b id="gas"></b></div>
+<div class="gas">Free gas <b id="free_gas"></b></div>
+<div class="gas">Gas inj. <b id="gas_injection"></b></div>
+<div class="gas" title="Producing gas-oil ratio (Sm3/Sm3)">GOR <b id="gor"></b></div>
+</section>
+<div id="view"><div id="labels"></div>
+<div id="history" hidden>
+<select id="curve" aria-label="Production and pressure curves"></select>
+<div id="series"></div>
+<svg id="chart" viewBox="0 0 270 174" role="img" aria-label="History by day"></svg>
+<div id="readout"></div>
+</div>
+<div id="legend"><span id="unit"></span><div id="scale"></div><div id="ticks"></div></div>
+<div id="tools" hidden>
+<div id="cutTools"><span id="cutCount"></span>
+<button id="knife" aria-pressed="false" title="Drag a cut across the model">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 20c0-3 1-5 3-7l7-7 5 5-7 7c-2 2-5 2-8 2zM15 8l5-5 2 2-5 5M2 23h20"/></svg>Cut</button>
+<button id="flip" disabled title="Keep the opposite side of the last cut">Flip</button>
+<button id="undo" disabled title="Undo last cut">Undo</button>
+<button id="clearCuts" title="Clear all cuts and I, J, K limits">Reset cut</button></div>
+<div id="layers"><label><input type="checkbox" id="fill" checked> Properties</label>
+<label><input type="checkbox" id="lines"> Grid lines</label>
+<label>Transparency <input id="alpha" type="range" min="0" max="100" value="0"><output id="pct">0%</output></label></div>
+</div>
+<div id="stroke" hidden></div>
+<canvas id="axes" width="208" height="208" aria-label="X I, Y J, Z depth positive down"></canvas>
+<div id="hint">Drag to orbit · Right drag to pan · Scroll to zoom</div></div>
+<section id="sectionBar"><span id="slices">Show through</span><div id="medium" hidden>
+<select id="domain" aria-label="Medium">
+<option value="all">All media</option><option value="matrix">Matrix</option>
+<option value="fracture">Fracture</option><option value="main">Main frac LGR</option>
+</select>
+<label><input id="dfn" type="checkbox"> DFN</label><button id="attach" title="Load independent DFN planes">Load DFN</button>
+<label><input id="wellLayer" type="checkbox" checked> Well</label>
+</div></section>
+<footer><button id="play" disabled>Play</button><input disabled aria-label="Time step" type="range" id="time" min="0" max="0" value="0">
+<small id="controlState" hidden></small><strong id="day">Day 0</strong></footer>
+</main>
+<script>
+window.addEventListener('error', e=>{
+  document.getElementById('status').textContent=e.message || 'Unable to load the viewer'
+})
+</script>
+<script type="module" src="viewer3d.js"></script></body></html>

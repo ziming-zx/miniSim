@@ -1,0 +1,8 @@
+{
+  "box": {"shape": [15, 9, 3], "size": [270, 126, 18]},
+  "main": {"method": "lgr", "n_stages": 3, "half_length": 35, "height": 18},
+  "lgr": {"cells_i": 5, "spacing": "logarithmic"},
+  "natural": {"mode": "dfn", "seed": 431, "count": 24},
+  "induced": {"mode": "dfn", "seed": 553, "count": 32, "falloff_m": 12},
+  "well": {"duration": 2592000, "report_steps": 6}
+}

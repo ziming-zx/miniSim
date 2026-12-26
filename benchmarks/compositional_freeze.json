@@ -1,0 +1,19 @@
+{
+  "version": "Compositional Newton 1",
+  "source_sha256_lf": {
+    "compositional/model.py": "c4b2df0948d60efcd1afbcc4e3a8d726b8cd39ffcf444791bb377b6d6e7ec35c",
+    "compositional/stability.py": "23bbce78e36c5ac478eb62874bf0786c0fa872971d408c2ea8401efd5d96b6b1",
+    "compositional/branches.py": "6553b80d6c22816a041c606caa367727786f430c17d13d66b2d9dfc56ccf304f",
+    "compositional/thermo.py": "c96249def2f748834426ef2cd851955cc9fa699ab484e11d8262868e033bdfc6",
+    "compositional/wells.py": "2649a7998e13cd2bc1bb3016f437fb34e7593ca72c1e181c218e756a4c344234",
+    "compositional/deck.py": "b1dae0f705b663b8e38d3b38c0ff6b54d12722cd1dd62fd85d260984f1c2ebac",
+    "core/simulator.py": "5032cd0a77a64328769f5c0f5b0b233eb9a57d237cd14ab53df0d7a1649a806a",
+    "core/scal.py": "5e3088ae0986a0bbc3762b18f8330395bfeaf46a63843c9cc42ede1f06125f72",
+    "core/schedule.py": "ff9092bdf5c45ebc028e1cc62a6871728912cb7f14016754168413d8e6269717",
+    "core/grid.py": "3bd84205db12f5ecae62a4b71315e9ed3c5947a4e9cdfdeddccd2ce58536bc98",
+    "pvtstudio/eos.py": "4b2ca4e0adabcd917907270aab7c45725add22918a9be6f851a72f2f59202c4a",
+    "pvtstudio/linearize.py": "4c8737632fcf2b110cddd66bf631a2f917985d0ba1f924c71edb8ca0ce1f1d1b",
+    "pvtstudio/critical.py": "5b47bb8571b8d156052163824262ae17e40ba21a7cab7a0c9ac2e776c0f66c32",
+    "pvtstudio/batch.py": "94ae4da0b0f266ec7e9d6d49ff232a664ff39ce8b0cb737cf0cec7a8b804309e"
+  }
+}

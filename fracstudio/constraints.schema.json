@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MiniSim fracStudio SI constraints",
+  "type": "object", "additionalProperties": false,
+  "properties": {
+    "box": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "shape": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"$ref":"#/$defs/count"}},
+        "size": {"$ref":"#/$defs/triple"}, "top": {"type":"number"},
+        "layer_k_scale":{"type":"array","items":{"$ref":"#/$defs/positive"}},
+        "por_m": {"type":"number","exclusiveMinimum":0,"exclusiveMaximum":1},
+        "kx_m": {"$ref":"#/$defs/positive"}, "ky_m": {"$ref":"#/$defs/positive"},
+        "kz_m": {"$ref":"#/$defs/positive"}, "block_lengths": {"$ref":"#/$defs/triple"}
+      }
+    },
+    "natural": {"$ref":"#/$defs/secondary"},
+    "induced": {"$ref":"#/$defs/secondary"},
+    "main": {
+      "type":"object","additionalProperties":false,
+      "properties":{
+        "method":{"enum":["dpdk","lgr"]}, "n_stages":{"$ref":"#/$defs/count"},
+        "clusters_per_stage":{"$ref":"#/$defs/count"}, "half_length":{"$ref":"#/$defs/positive"},
+        "height":{"$ref":"#/$defs/positive"}, "width_m":{"$ref":"#/$defs/positive"},
+        "porosity":{"type":"number","exclusiveMinimum":0,"maximum":1},
+        "kf_mD":{"$ref":"#/$defs/positive"}, "conductivity":{"type":["number","null"],"exclusiveMinimum":0}
+      }
+    },
+    "lgr": {
+      "type":"object","additionalProperties":false,
+      "properties":{
+        "spacing":{"enum":["logarithmic","uniform"]},
+        "cells_i":{"type":"integer","minimum":3,"not":{"multipleOf":2}},
+        "cells_j":{"$ref":"#/$defs/count"}, "cells_k":{"$ref":"#/$defs/count"},
+        "center_width":{"$ref":"#/$defs/positive"}, "min_side_pore_fraction":{"$ref":"#/$defs/fraction"}
+      }
+    },
+    "well": {
+      "type":"object","additionalProperties":false,
+      "properties":{
+        "radius":{"$ref":"#/$defs/positive"}, "target_rate":{"$ref":"#/$defs/positive"},
+        "duration":{"$ref":"#/$defs/positive"}, "bhp_min":{"type":"number","minimum":100000},
+        "report_steps":{"$ref":"#/$defs/count"}, "dt_init":{"$ref":"#/$defs/positive"},
+        "dt_max":{"$ref":"#/$defs/positive"},
+        "events":{"type":"array","items":{
+          "type":"object","additionalProperties":false,"required":["time","well","action"],
+          "properties":{"time":{"type":"number","minimum":0},"well":{"const":"H1"},
+            "action":{"enum":["OPEN","SHUT","RATE","BHP"]},"value":{"$ref":"#/$defs/positive"}},
+          "if":{"properties":{"action":{"enum":["RATE","BHP"]}}},
+          "then":{"required":["value"]},"else":{"not":{"required":["value"]}}
+        }}
+      }
+    },
+    "sw_frac":{"$ref":"#/$defs/fraction"},
+    "pvt":{
+      "type":"object","additionalProperties":false,
+      "properties":{
+        "PINIT":{"$ref":"#/$defs/positive"}, "SWINIT":{"$ref":"#/$defs/fraction"},
+        "RSINIT":{"$ref":"#/$defs/nonnegative"}, "DENSITY":{"$ref":"#/$defs/triple"},
+        "PVTW":{"$ref":"#/$defs/four"}, "COMP_OIL":{"$ref":"#/$defs/nonnegative"},
+        "CMU":{"type":"number"},
+        "PVTO":{"type":"array","minItems":2,"items":{"$ref":"#/$defs/four"}},
+        "PVDG":{"type":"array","minItems":2,"items":{"$ref":"#/$defs/triple"}}
+      }
+    },
+    "scal_regions":{
+      "type":"array","minItems":2,"items":{
+        "type":"object","additionalProperties":false,
+        "required":["swc","sor","sgc","ko","kw","kg","no","nw","ng","pcow","pcgo"],
+        "properties":{
+          "swc":{"$ref":"#/$defs/fraction"}, "sor":{"$ref":"#/$defs/fraction"},
+          "sgc":{"$ref":"#/$defs/fraction"}, "ko":{"$ref":"#/$defs/endpoint"},
+          "kw":{"$ref":"#/$defs/endpoint"}, "kg":{"$ref":"#/$defs/endpoint"},
+          "no":{"type":"number","minimum":1}, "nw":{"type":"number","minimum":1},
+          "ng":{"type":"number","minimum":1}, "pcow":{"$ref":"#/$defs/nonnegative"},
+          "pcgo":{"$ref":"#/$defs/nonnegative"}
+        }
+      }
+    }
+  },
+  "$defs":{
+    "count":{"type":"integer","minimum":1},
+    "positive":{"type":"number","exclusiveMinimum":0},
+    "nonnegative":{"type":"number","minimum":0},
+    "fraction":{"type":"number","minimum":0,"exclusiveMaximum":1},
+    "endpoint":{"type":"number","minimum":0,"maximum":1},
+    "triple":{"type":"array","minItems":3,"maxItems":3,"items":{"$ref":"#/$defs/positive"}},
+    "four":{"type":"array","minItems":4,"maxItems":4,"items":{"type":"number"}},
+    "secondary":{
+      "type":"object","additionalProperties":false,
+      "properties":{
+        "mode":{"enum":["simple","dfn"]}, "seed":{"type":"integer","minimum":0},
+        "count":{"$ref":"#/$defs/count"}, "pore_fraction":{"$ref":"#/$defs/fraction"},
+        "permeability":{"$ref":"#/$defs/nonnegative"}, "length":{"$ref":"#/$defs/positive"},
+        "height":{"$ref":"#/$defs/positive"}, "aperture":{"$ref":"#/$defs/positive"},
+        "k_plane":{"$ref":"#/$defs/positive"}, "falloff_m":{"$ref":"#/$defs/nonnegative"},
+        "min_dfn_pore_fraction":{"$ref":"#/$defs/fraction"}
+      }
+    }
+  }
+}

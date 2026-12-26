@@ -1,0 +1,4 @@
+interface:
+  display_name: "miniSim PVTStudio"
+  short_description: "Run EOS flashes and validate PVT lab experiments"
+  default_prompt: "Use $minisim-pvt to validate a fluid deck and export fluid.json."

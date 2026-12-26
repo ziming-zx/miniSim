@@ -1,0 +1,45 @@
+name: Public regression
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ['3.10', '3.11', '3.12', '3.13']
+        mode: [portable]
+        include:
+          - os: windows-latest
+            python: '3.12'
+            mode: native
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    env:
+      PYTHONUTF8: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Create an isolated Python environment
+        run: python -m venv .venv
+      - name: Install dependencies and run release checks
+        shell: bash
+        run: |
+          set -eu
+          py=.venv/bin/python
+          if [ "$RUNNER_OS" = Windows ]; then py=.venv/Scripts/python.exe; fi
+          "$py" -m pip install --upgrade pip "setuptools>=77.0.3" wheel
+          "$py" -m pip install "numpy>=1.23" "scipy>=1.12" "pyamg>=5.2" "threadpoolctl>=3"
+          "$py" -B ci/regress.py "${{ matrix.mode }}"
+
