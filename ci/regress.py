@@ -45,6 +45,8 @@ def verify_wheel(wheel, files):
     required = {p for p in files if p.endswith(".py") and
                 ("/" not in p or p.count("/") == 1 and
                  p.split("/")[0] in ("compositional", "core", "fracstudio", "pvtstudio"))}
+    required.update(p for p in files if p.startswith("skills/minisim/"))
+    required.add("cases/MSHF_Parallel_3W/constraints.json")
     with ZipFile(wheel) as z:
         metadata = [n for n in z.namelist() if n.endswith(".dist-info/METADATA")]
         if len(metadata) != 1 or b"License-Expression: Apache-2.0" not in z.read(metadata[0]).splitlines():

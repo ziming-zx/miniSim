@@ -1,6 +1,6 @@
 // Either side of the bridge can arrive first. Release the native mapping after copying.
 const pending=new Map()
-const types={'<f8':Float64Array,'<f4':Float32Array,'<u4':Uint32Array,u1:Uint8Array}
+const types={'<f8':Float64Array,'<f4':Float32Array,'<i4':Int32Array,'<u4':Uint32Array,u1:Uint8Array}
 function slot(id){
   if(!pending.has(id)){
     let resolve

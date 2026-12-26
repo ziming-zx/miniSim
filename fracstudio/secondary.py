@@ -2,7 +2,7 @@
 import numpy as np
 
 
-def upscale(box, spec, stages):
+def upscale(box, spec, stages, footprints=None):
     shape, size = box.shape, np.array(box.size,float)
     d = size/shape
     volume = d.prod()
@@ -19,7 +19,11 @@ def upscale(box, spec, stages):
         center = size*rng.random(3)
         if spec.falloff_m:
             # Truncated two-sided exponential distance from a cluster plane.
-            x = rng.choice(stages)
+            i = rng.integers(len(stages))
+            x = stages[i]
+            if footprints is not None:
+                centers, half = footprints
+                center[1:] = centers[i]-[0,box.top]+rng.uniform(-1,1,2)*half[i]
             bounds = np.array([-x,size[0]-x])
             u = -np.expm1(-abs(bounds)/spec.falloff_m)
             sign = -1 if rng.random()*u.sum()<u[0] else 1

@@ -130,6 +130,41 @@ class Api:
             raise ValueError("Case changed. Reopen the results.")
         return bundle.history(key)
 
+    def pad_template(self):
+        if self._bundle:
+            meta=json.loads((self._bundle.folder/"manifest.json").read_text(encoding="utf-8-sig"))
+            if meta["constraints"].get("wells"):
+                from dataclasses import asdict
+                return asdict(Case.from_dict(meta["constraints"]))
+        return json.loads((ROOT/"cases/MSHF_Parallel_3W/constraints.json").read_text(encoding="utf8"))
+
+    def pad_preview(self,config):
+        from fracstudio.pad import resolve
+        case=Case.from_dict(config)
+        from fracstudio.builder import intersections
+        wells=resolve(case)
+        intersections(case.box,wells)
+        dx=case.box.size[0]/case.box.shape[0]
+        return [dict(name=w.name,x=w.start,end=w.end,y=w.y,
+                     clusters=[[(int(i)+.5)*dx,f.half_length] for i,f in w.fractures])
+                for w in wells]
+
+    def build_pad(self,name,config):
+        from fracstudio.builder import build
+        folder=ROOT/"cases"/name
+        if not re.fullmatch("[A-Za-z][A-Za-z0-9_-]{0,50}",name) or folder.is_reserved():
+            raise ValueError("Use letters, numbers, _ or - and start with a letter.")
+        if folder.exists():
+            raise ValueError("This case already exists. Pick a new case name.")
+        case=Case.from_dict(config)
+        if not case.wells:
+            raise ValueError("Add a well before building.")
+        with tempfile.TemporaryDirectory(dir=folder.parent) as tmp:
+            stage=build(case,Path(tmp)/name)
+            (stage/"constraints.json").write_text(json.dumps(config,indent=2)+"\n",encoding="utf8")
+            stage.rename(folder)
+        return self._open_bundle(folder/"manifest.json")
+
     def cases(self):
         return {k:v["group"] for k,v in catalog(ROOT/"cases").items()}
 

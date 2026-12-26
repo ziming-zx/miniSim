@@ -1,5 +1,6 @@
 import {surface,surfaceMaterial} from './surface.js'
 import {knife} from './knife.js'
+import {wellColor,installPad} from './pad.js'
 import {graphGrid} from './graph.js'
 import {decodeArrays,unpack} from './transport.js'
 import {summary} from './history.js'
@@ -74,7 +75,7 @@ function draw(){
     const v=pos.clone().project(camera)
     el.style.left=(v.x+1)*50+'%'
     el.style.top=(1-v.y)*50+'%'
-    el.hidden=Math.abs(v.z)>1
+    el.hidden=Math.abs(v.z)>1 || (data.graph && !$('wellLayer').checked)
     if(!el.hidden && mesh.visible && !mesh.material.transparent && camera.position.y<pos.y){
       sight.setFromCamera(v,camera)
       sight.far=camera.position.distanceTo(pos)
@@ -218,7 +219,8 @@ function paintFaces(part,values){
   for(let f=0;f<owners.length;f++){
     const t=low===high?2:4*(values[owners[f]]-low)/(high-low)
     const a=Math.min(3,Math.floor(t))
-    if(domain)color.copy(mediaColors[values[owners[f]]])
+    if(domain && data.mainWell && values[owners[f]]===2)color.set(wellColor(data.mainWell[data.host[owners[f]]]))
+    else if(domain)color.copy(mediaColors[values[owners[f]]])
     else color.copy(palette[a]).lerp(palette[a+1],t-a)
     const p=f*12
     for(let k=p;k<p+12;k+=3){
@@ -335,8 +337,13 @@ function select(){
   $('scale').style.opacity=low===high?0:1
   if(property.value==='domain'){
     $('scale').style.background='linear-gradient(to right,#609edb 33%,#35d5bd 33% 67%,#ff7849 67%)'
+    if(data.mainWell){
+      const n=data.well_names.length
+      const stripes=data.well_names.map((_,i)=>wellColor(i)+' '+(67+33*i/n)+'% '+(67+33*(i+1)/n)+'%')
+      $('scale').style.background='linear-gradient(to right,#609edb 33%,#35d5bd 33% 67%,'+stripes.join(',')+')'
+    }
     $('scale').style.opacity=1
-    ;['Matrix','Secondary','Main'].forEach((s,i)=>$('ticks').children[i].textContent=s)
+    ;['Matrix','Secondary',data.mainWell?'Main by well':'Main'].forEach((s,i)=>$('ticks').children[i].textContent=s)
   }
   paint()
 }
@@ -445,12 +452,19 @@ function show(result){
   scene.add(mesh)
   if(data.graph){
     $('title').textContent+=' · '+data.nodes.toLocaleString('en-US')+' active'
-    $('domain').value='all'
+    $('domain').value=data.trajectories?'main':'all'
     $('domain').options[3].text='Main frac '+data.method.toUpperCase()
     $('dfn').checked=!!data.dfn.length
     $('dfn').disabled=!data.dfn.length
     $('wellLayer').checked=true
     grid=graphGrid(data,length,exaggeration,scene)
+    if(data.trajectories)grid.anchors.forEach((point,w)=>{
+      const el=document.createElement('div')
+      el.textContent=data.well_names[w]
+      el.style.color=wellColor(w)
+      $('labels').append(el)
+      labels.push([el,point])
+    })
     positions=grid.positions
 
     setMedium()
@@ -552,7 +566,7 @@ function edit(deck){
   compatible()
 }
 async function action(fn){
-  const buttons=['run','open','load','library','save','copy','solver','attach'].map($)
+  const buttons=['pad','run','open','load','library','save','copy','solver','attach'].map($)
   buttons.forEach(b=>b.disabled=true)
   $('editor').inert=true
   $('progress').value=0
@@ -586,6 +600,15 @@ async function init(){
       $('status').textContent=data.reference?'Results loaded · No matching deck':data.solved===false?'Deck loaded · Initial grid · Ready to run':'Results loaded'
     }
   }
+  installPad(api,async(name,config,complete)=>{
+    if(!discard())return
+    await action(async()=>{
+      const item=await api.build_pad(name,config)
+      $('library').add(new Option(name,name))
+      await open(item)
+      complete()
+    })
+  })
   $('library').onchange=()=>action(async()=>{
     const name=$('library').value
     if(!name || !discard())return

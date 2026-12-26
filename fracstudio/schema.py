@@ -109,6 +109,7 @@ class Case:
     pvt: dict = field(default_factory=fluid)
     scal_regions: list = field(default_factory=curves)
     sw_frac: float = .08
+    wells: list = field(default_factory=list)
 
     @classmethod
     def from_dict(cls, data):
@@ -153,12 +154,13 @@ class Case:
                 raise ValueError("Expected finite number")
         data = asdict(self)
         events = data["well"].pop("events")
+        if not isinstance(data.pop("wells"),list):
+            raise ValueError("wells must be an array")
         numbers(data)
         if "." in __package__:
             from ..core.schedule import validate
         else:
             from core.schedule import validate
-        validate(events,self.well.duration,["H1"])
         b,m,l,w = self.box,self.main,self.lgr,self.well
         if len(b.layer_k_scale) and (len(b.layer_k_scale)!=b.shape[2] or min(b.layer_k_scale)<=0):
             raise ValueError("Expected one positive permeability multiplier per layer")
@@ -171,8 +173,9 @@ class Case:
             raise ValueError("Invalid lengths, permeability or schedule")
         if not (0 < b.por_m < 1 and 0 < m.porosity <= 1 and 0 <= self.sw_frac < 1):
             raise ValueError("Invalid pore or fluid fraction")
-        if (m.method not in ("dpdk","lgr") or m.n_stages*m.clusters_per_stage>b.shape[0]
-                or m.half_length*2>b.size[1] or m.height>b.size[2]):
+        if m.method not in ("dpdk","lgr") or (not self.wells and (
+                m.n_stages*m.clusters_per_stage>b.shape[0] or m.half_length*2>b.size[1]
+                or m.height>b.size[2])):
             raise ValueError("Main fractures must fit the box in distinct columns")
         if (l.spacing not in ("logarithmic","uniform") or l.cells_i<3 or l.cells_i%2==0
                 or not 0 <= l.min_side_pore_fraction < 1 or
@@ -202,4 +205,6 @@ class Case:
         if (np.any(c["PVDG"]<=0) or not 1e5 <= w.bhp_min < c["PINIT"] or not 0 <= c["SWINIT"] < 1
                 or not 0 <= c["RSINIT"] <= f.saturated(c["PINIT"])[0]):
             raise ValueError("Inconsistent pressure, saturation or Rs")
+        from .pad import resolve
+        validate(events,self.well.duration,[w.name for w in resolve(self)])
         return self

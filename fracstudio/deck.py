@@ -15,7 +15,7 @@ def sections(case):
                 **({"LGR":d["lgr"]} if case.main.method=="lgr" else {}),
                 INITIAL={k:p.pop(k) for k in ("PINIT","SWINIT","RSINIT")}|{"sw_frac":case.sw_frac},
                 PVT=p,ROCKFLUID={"scal_regions":d["scal_regions"]},
-                WELLS={k:w.pop(k) for k in ("radius","bhp_min","target_rate")},SCHEDULE=w)
+                WELLS={k:w.pop(k) for k in ("radius","bhp_min","target_rate")} | ({"laterals":d["wells"]} if case.wells else {}),SCHEDULE=w)
 
 def render(case,dfn=True):
     lines=["*MODEL","BLACK_OIL","# SI: m, Pa, seconds, Sm3/s, m2 except kf_mD"]
@@ -83,6 +83,12 @@ def parse_graph(text,folder):
         for k,old in fields.items():
             value=json.loads(groups[section][k.upper()])
             if section in ("PVT","INITIAL") and k!="sw_frac": updated["pvt"][k]=value
+            elif section=="WELLS" and k=="laterals":
+                def layout(rows):
+                    return [{a:b for a,b in r.items() if a not in ("target_rate","bhp_min")} for r in rows]
+                if not isinstance(value,list) or not all(isinstance(r,dict) for r in value) or layout(value)!=layout(old):
+                    raise ValueError("Lateral changes require a graph rebuild")
+                updated["wells"]=value
             elif section in ("SCHEDULE","WELLS") and k!="radius": updated["well"][k]=value
             elif k in ("sw_frac","scal_regions"): updated[k]=value
             elif value!=old:

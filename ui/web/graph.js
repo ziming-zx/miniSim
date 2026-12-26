@@ -1,3 +1,4 @@
+import {wellColor} from './pad.js'
 import * as T from 'three'
 import {corners,quads} from './surface.js'
 
@@ -25,35 +26,39 @@ export function graphGrid(data,length,exaggeration,scene){
   }
   const ids=host.map(h=>parent[h])
   const positions=Array.from(host,h=>centers[h])
-  const wellColor='#ffe16a'
-  const [start,end]=data.trajectory.map(p=>point(...p))
-  // Keep the horizontal well and glyph radii round while scaling the depth of the well.
-  const completion=new T.Group()
-  completion.position.y=start.y
-  start.y=end.y=0
-  const tube=new T.Mesh(new T.CylinderGeometry(.0023,.0023,start.distanceTo(end),12),
-    new T.MeshBasicMaterial({color:wellColor}))
-  tube.position.copy(start).lerp(end,.5)
-  tube.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),end.clone().sub(start).normalize())
-  const perfs=new T.InstancedMesh(new T.SphereGeometry(.0052,12,8),
-    new T.MeshBasicMaterial({color:'#fff7cf'}),data.perfs.length)
-  data.perfs.forEach((p,i)=>perfs.setMatrixAt(i,new T.Matrix4().setPosition(point(...p).sub(completion.position))))
-  completion.add(tube,perfs)
-  scene.add(completion)
+  const anchors=[]
+  const completions=(data.trajectories||[data.trajectory]).map((line,w)=>{
+    const [start,end]=line.map(p=>point(...p))
+    anchors.push(start.clone())
+    const completion=new T.Group()
+    completion.position.y=start.y
+    start.y=end.y=0
+    const tube=new T.Mesh(new T.CylinderGeometry(.0023,.0023,start.distanceTo(end),12),
+      new T.MeshBasicMaterial({color:wellColor(w)}))
+    tube.position.copy(start).lerp(end,.5)
+    tube.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),end.clone().sub(start).normalize())
+    const points=data.perfs.filter((_,i)=>(data.perfWell?.[i]??0)===w)
+    const perfs=new T.InstancedMesh(new T.SphereGeometry(.0052,12,8),
+      new T.MeshBasicMaterial({color:'#fff7cf'}),points.length)
+    points.forEach((p,i)=>perfs.setMatrixAt(i,new T.Matrix4().setPosition(point(...p).sub(completion.position))))
+    completion.add(tube,perfs)
+    scene.add(completion)
+    return completion
+  })
   let dfn=planes(data,point)
   if(dfn)scene.add(dfn)
 
   function layers(){
-    tube.visible=perfs.visible=$('wellLayer').checked
+    for(const c of completions)c.visible=$('wellLayer').checked
     if(dfn)dfn.visible=$('dfn').checked
   }
 
   let localPlanes=[]
   function rescale(){
-    completion.scale.y=1/scene.scale.y
+    for(const c of completions)c.scale.y=1/scene.scale.y
     const transform=new T.Matrix4().makeScale(1,scene.scale.y,1)
     const world=localPlanes.map(p=>p.clone().applyMatrix4(transform))
-    for(const obj of [tube,perfs,dfn])if(obj)obj.material.clippingPlanes=world
+    for(const obj of [...completions.flatMap(c=>c.children),dfn])if(obj)obj.material.clippingPlanes=world
   }
 
   function clip(cuts,limits){
@@ -120,7 +125,7 @@ export function graphGrid(data,length,exaggeration,scene){
     rescale()
     layers()
   }
-  return {ids,positions,surface,layers,clip,extremes,rescale,replacePlanes}
+  return {anchors,ids,positions,surface,layers,clip,extremes,rescale,replacePlanes}
 }
 
 function planes(data,point){

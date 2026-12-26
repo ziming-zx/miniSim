@@ -5,7 +5,7 @@ __pycache__/
 build/
 dist/
 outputs/
-references/
+/references/
 *.dll
 *.lib
 *.obj
@@ -49,3 +49,4 @@ references/
 !cases/delta.dat
 !cases/restart.dat
 !cases/ridge.json
+!cases/MSHF_Parallel_3W/constraints.json

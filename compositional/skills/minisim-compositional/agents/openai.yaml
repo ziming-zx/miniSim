@@ -1,4 +1,0 @@
-interface:
-  display_name: "miniSim Compositional"
-  short_description: "Run compositional reservoir cases and audit component balance"
-  default_prompt: "Use $minisim-compositional to run an EOS reservoir deck and audit its component balance."

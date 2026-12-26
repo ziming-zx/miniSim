@@ -1,3 +1,4 @@
+import {wellColor} from './pad.js'
 const $=id=>document.getElementById(id)
 const colors=['#53dfbe','#ffac6a','#74baff']
 const fmt=v=>Number(v.toPrecision(5)).toLocaleString('en-US',{maximumSignificantDigits:5})
@@ -58,9 +59,11 @@ export function summary(data,seek){
     $('series').replaceChildren()
     series.forEach(([name,values],j)=>{
       const label=document.createElement('span')
-      label.style.color=colors[j%colors.length]
+      const i=data.trajectories?data.well_names.indexOf(name):-1
+      const color=i<0?colors[j%colors.length]:wellColor(i)
+      label.style.color=color
       $('series').append(label)
-      content+='<polyline fill="none" stroke="'+colors[j%colors.length]+'" stroke-width="1" points="'+
+      content+='<polyline fill="none" stroke="'+color+'" stroke-width="1" points="'+
         Array.from(values,(v,i)=>{
           const step=data.event_time && i>0 && options[select.selectedIndex][0].endsWith(' rate')
           return (step?x(days[i-1])+','+y(v)+' ':'')+x(days[i])+','+y(v)

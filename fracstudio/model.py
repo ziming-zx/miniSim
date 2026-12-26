@@ -4,6 +4,7 @@ from pathlib import Path
 from types import SimpleNamespace
 import numpy as np
 from .schema import Case
+from .pad import resolve
 
 if "." in __package__:
     from ..core.black_oil import BlackOil
@@ -34,26 +35,40 @@ class GraphModel(BlackOil):
         if (not len(cells) or wi.shape!=cells.shape or np.any(wi<=0)
                 or not np.all(np.isfinite(wi)) or np.any(self.satnum[cells]!=1)):
             raise ValueError("Invalid fracture completion or WI")
-        self.wells = [SimpleNamespace(name="H1",kind="PROD",cells=cells,wi=wi)]
+        pad = resolve(case)
+        ids = a.get("perf_well",np.zeros(len(cells),int))
+        if (ids.shape!=cells.shape or np.unique(cells).size!=cells.size or
+                not np.array_equal(np.unique(ids),np.arange(len(pad))) or
+                (case.wells and (list(a.get("well_names",[]))!=[w.name for w in pad] or
+                 any((ids==i).sum()!=len(w.fractures) for i,w in enumerate(pad))))):
+            raise ValueError("Completion ownership does not match compiled pad")
+        self.wells = [SimpleNamespace(name=w.name,kind="PROD",cells=cells[ids==i],
+                                      wi=wi[ids==i],spec=w.control) for i,w in enumerate(pad)]
         self.layout = FixedCSR(grid,self.wells)
 
     def well_terms(self,p,pvt,mob,dm,residual,diag):
         # Solve sum WI*lambda_o*max(p-BHP,0)=surface oil target, subject to BHPmin.
-        spec = self.case.well
-        rates,block,self._well_linearization = self.controlled_producer(
-            self.wells[0],p,pvt,mob,dm,residual,diag,spec.bhp_min,default_rate=spec.target_rate)
-        return rates[None,:],[block]
+        rates,blocks,self._well_linearizations = [],[],[]
+        for well in self.wells:
+            spec = well.spec
+            rate,block,lin = self.controlled_producer(
+                well,p,pvt,mob,dm,residual,diag,spec.bhp_min,default_rate=spec.target_rate)
+            rates.append(rate)
+            blocks.append(block)
+            self._well_linearizations.append(lin)
+        self._well_linearization = self._well_linearizations[0]
+        return np.array(rates),blocks
 
     def update(self,x,dx):
-        # A full rate-controlled step can overshoot the pressure limit, close
-        # connections and oscillate between active sets. Cross just beyond the
-        # predicted switch and relinearize with the actual BHP constraint.
-        margin,gradient = self._well_linearization
-        if margin>0:
-            drop = -np.sum(gradient*dx.reshape(-1,3)[self.wells[0].cells])
-            if drop>margin:
-                dx = dx*(.05+.95*margin/drop)
-        return super().update(x,dx)
+        # A single step length must respect every predicted RATE -> BHP switch.
+        alpha = 1.
+        limits = [self._well_linearization] if len(self.wells)==1 else self._well_linearizations
+        for w,(margin,gradient) in zip(self.wells,limits):
+            if margin>0:
+                drop = -np.sum(gradient*dx.reshape(-1,3)[w.cells])
+                if drop>margin:
+                    alpha = min(alpha,.05+.95*margin/drop)
+        return super().update(x,dx if alpha==1 else dx*alpha)
 
     def report(self, states, rates, times, flags):
         out = super().report(states,rates,times,flags)

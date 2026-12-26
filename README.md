@@ -2,7 +2,7 @@
 
 **AI-native reservoir simulation for research** · v0.1.0-alpha · Python 3.10–3.13 · [Apache 2.0](LICENSE)
 
-Run a waterflood, shut in a producer or refine a hydraulic fracture with a small, editable input file. Inspect the result in 3D or use NumPy to compare runs. The CLI, Python API and agent skills work locally without an AI account or a commercial simulator.
+Run a waterflood, shut in a producer or refine a hydraulic fracture with a small, editable input file. Inspect the result in 3D or use NumPy to compare runs. The CLI, Python API and agent skill work locally without an AI account or a commercial simulator.
 
 ![Delta water saturation after 540 days in miniSim Display](docs/images/delta.png)
 
@@ -45,6 +45,21 @@ python -m minisim outputs/ridge/ridge.dat --out outputs/ridge-run
 
 ![Ridge horizontal well with refined fracture planes and DFN](docs/images/ridge.png)
 
+### Parallel wells · Shut in the middle producer
+
+[Three horizontal wells](cases/MSHF_Parallel_3W/constraints.json) share one reservoir. H1 and H3 have six clusters each. H2 has four, with its own fracture conductivity and rate target. Try changing only H2 and compare its neighbours against the original run.
+
+```sh
+python -m minisim.fracstudio build cases/MSHF_Parallel_3W/constraints.json --out outputs/pad
+python -m minisim outputs/pad/pad.dat --out outputs/pad-run
+python skills/minisim/scripts/check_run.py outputs/pad-run/results.npz --days 12 --balance 1e-7
+```
+
+In **miniSim Display**, select **Frac Studio · Parallel wells** to edit placement, fracture settings and schedules. Choose a new case name and click **Build & open**, then **Run simulation**. Alternatively, load the CLI results from outputs/pad-run/results.npz. In **2D Results**, select H2 and oil rate. Production stops after day 4 and resumes after day 7 while H1 and H3 stay online.
+
+The editor uses days, MPa and Sm³/day for well controls. JSON uses seconds, Pa and Sm³/s. Laterals run parallel to +I. Use one-based layers and avoid overlapping main fracture parents. For automation see the [fracStudio guide](skills/minisim/references/fracstudio.md).
+
+
 ### Compositional flow · Follow a fluid through depletion
 
 ```sh
@@ -82,7 +97,13 @@ python -m minisim.fracstudio build cases/fracture.json --out graph
 python -m minisim graph/graph.dat --out production
 ```
 
-For the optional desktop viewer in the checkout on Windows with WebView2, install `python -m pip install -e ".[display]"` and run `python ui/app.py`. Choose delta.dat or restart.dat and click **Run simulation**. To view an existing run, use **Load results** and select its results.npz. Use **2D Results** for the pressure history. Use the CLI or Python API for compositional runs. The CI suite is headless. Instructions for agents live in skills/minisim, compositional/skills and pvtstudio/skills.
+For the optional desktop viewer in the checkout on Windows with WebView2, install `python -m pip install -e ".[display]"` and run `python ui/app.py`. Choose delta.dat or restart.dat and click **Run simulation**. To view an existing run, use **Load results** and select its results.npz. Use **2D Results** for the pressure history. Use the CLI or Python API for compositional runs. The CI suite is headless.
+
+## One skill for AI assistants
+
+Copy the entire [skills/minisim](skills/minisim) folder to your agent's skills directory (for Codex, ~/.codex/skills/minisim). The [single entry point](skills/minisim/SKILL.md) loads Black Oil, Compositional, PVTStudio and fracStudio guides as needed. Install the Python package separately and point the agent at your checkout.
+
+> Use $minisim to build three parallel producers, shut in H2 from day 4 to day 7 and compare oil production by well. Check component balance.
 
 ## Research scope and contributions
 

@@ -78,6 +78,14 @@ class Bundle:
                        times=[0],well_names=["H1"],well_cells=[],well_types=["PROD"],
                        property_keys=[],property_names=[],property_units=[])
 
+            if "trajectories" in g:
+                names=g["well_names"].tolist()
+                out.update(trajectories=g["trajectories"].tolist(),perfWell=g["perf_well"].tolist(),
+                           mainWell=encode(g["main_well"],"<i4"),well_names=names,
+                           well_types=["PROD"]*len(names),
+                           stages=sum(w.get("main",{}).get("n_stages",out["stages"])
+                                      for w in spec["wells"] if w.get("active",True)))
+
         def prop(key,name,unit):
             out["property_keys"].append(key)
             out["property_names"].append(name)
@@ -111,17 +119,30 @@ class Bundle:
                 self.steps = len(times)
                 if not self.steps or not np.all(np.isfinite(times)) or np.any(np.diff(times)<=0):
                     raise ValueError("Invalid simulation times")
+                if "trajectories" in out and out["well_names"]!=z["well_names"].tolist():
+                    raise ValueError("Well order does not match the grid")
                 out.update(times=times.tolist(),well_names=z["well_names"].tolist(),
                            well_types=z["well_types"].tolist())
                 for key in ("well_control","well_limited","event_time","event_well","event_action"):
                     if key in z:
                         out[key]=z[key].tolist()
+                if "trajectories" in out:
+                    # A base oil target may also hit its BHP floor without a RATE event.
+                    active=[w for w in spec["wells"] if w.get("active",True)]
+                    targets=np.array([w.get("target_rate",spec["well"]["target_rate"]) for w in active])
+                    shape=(self.steps,len(active))
+                    modes=np.asarray(out.get("well_control",np.full(shape,"BASE")))
+                    limited=np.asarray(out.get("well_limited",np.zeros(shape,bool)))
+                    out["well_control"]=modes.tolist()
+                    out["well_limited"]=(limited | ((modes=="BASE") &
+                        (z["oil_rate"]<targets*(1-1e-7)))).tolist()
                 for component in COMPONENTS:
                     out[component+"_rate"] = (z[component+"_rate"]*DAY).tolist()
                     out["cum_"+component] = z["cum_"+component].tolist()
                 for key in ("matrix_pressure","fracture_pressure","bhp"):
                     if key in z:
-                        out[key] = (z[key].reshape(-1)/1e6).tolist()
+                        values=z[key]/1e6
+                        out[key]=(values.reshape(self.steps,-1) if key=="bhp" else values.reshape(-1)).tolist()
                 for key,(name,unit,_) in HISTORY.items():
                     if key in z:
                         prop(key,name,unit)

@@ -42,38 +42,58 @@ def faces(boxes,parents):
                 yield i,k,a,area
 
 
+def intersections(b,pad):
+    d = np.array(b.size,float)/b.shape
+    origin = np.array([0.,0.,b.top])
+    planes = [(i,col,f) for i,w in enumerate(pad) for col,f in w.fractures]
+    stages = np.array([(col+.5)*d[0] for _,col,_ in planes])
+    centers = np.array([[pad[i].y,pad[i].z] for i,_,_ in planes])
+    half = np.array([[f.half_length,f.height/2] for _,_,f in planes])
+    lower,upper = centers-half,centers+half
+    hits = {}
+    for q,(i,col,f) in enumerate(planes):
+        start = np.maximum(0,np.floor((lower[q]-origin[1:])/d[1:]+1e-10).astype(int))
+        stop = np.minimum(b.shape[1:],np.ceil((upper[q]-origin[1:])/d[1:]-1e-10).astype(int))
+        for j,k in product(*(range(a,b) for a,b in zip(start,stop))):
+            key = col,j,k
+            if key in hits:
+                other = pad[planes[hits[key]][0]].name
+                raise ValueError(f"{other} and {pad[i].name} share main fracture parent {tuple(v+1 for v in key)}; stagger clusters or refine the grid")
+            hits[key] = q
+    return planes,stages,centers,half,lower,upper,hits
+
+
 def compile_graph(case):
     case.validate()
     b,m,l = case.box,case.main,case.lgr
     size = np.array(b.size,float)
     d = size/b.shape
     origin = np.array([0.,0.,b.top])
-    mid = origin+size/2
-    # Divide i into stage intervals, then place contiguous clusters at each center.
-    groups = np.linspace(0,b.shape[0],m.n_stages+1).astype(int)
-    columns = [int((start+stop-m.clusters_per_stage+1)//2)+j
-               for start,stop in zip(groups,groups[1:]) for j in range(m.clusters_per_stage)]
-    stages = (np.asarray(columns)+.5)*d[0]
-    half = np.array([m.half_length,m.height/2])
-    f0,f1 = mid[1:]-half,mid[1:]+half
+    from .pad import resolve
+    pad = resolve(case)
+    planes,stages,centers,half,lower,upper,hits = intersections(b,pad)
+    owners = []
+    perf_by_plane = {}
     phi = np.zeros(b.shape)
     perm = np.zeros((*b.shape,3))
     areas,polys,labels = [],[],[]
     for name in ("natural","induced"):
-        por,k,area,polygons = upscale(b,getattr(case,name),stages)
+        por,k,area,polygons = upscale(b,getattr(case,name),stages,
+            (centers,half) if case.wells and name=="induced" else None)
         phi += por
         perm += k
         areas.append(area)
         polys.extend(polygons)
         labels.extend([name]*len(polygons))
 
-    def overlap(lo,hi):
-        return np.maximum(0,np.minimum(hi[1:],f1)-np.maximum(lo[1:],f0)).prod()
+    def overlap(lo,hi,q):
+        return np.maximum(0,np.minimum(hi[1:],upper[q])-np.maximum(lo[1:],lower[q])).prod()
 
     boxes,addresses,main_area,secondary_pv,secondary_kv = [],[],[],[],[]
     for ijk in np.ndindex(*b.shape):
         base = origin+d*ijk
-        hit = ijk[0] in columns and overlap(base,base+d)>0
+        q = hits.get(ijk)
+        hit = q is not None
         fine = hit and m.method=="lgr"
         axes = ([normal_faces(d[0],l),np.linspace(0,d[1],l.cells_j+1),
                  np.linspace(0,d[2],l.cells_k+1)] if fine else [[0.,v] for v in d])
@@ -83,7 +103,12 @@ def compile_graph(case):
             hi = base+[axis[j+1] for axis,j in zip(axes,sub)]
             v = (hi-lo).prod()
             central = hit and (not fine or sub[0]==l.cells_i//2)
-            area = overlap(lo,hi) if central else 0.
+            area = overlap(lo,hi,q) if central else 0.
+            owners.append(q if area>0 else -1)
+            if area>0 and np.all((lo[1:]<=centers[q]) & (centers[q]<hi[1:])):
+                if q in perf_by_plane:
+                    raise ValueError("Ambiguous completion on grid boundary")
+                perf_by_plane[q] = len(boxes)
             boxes.append([lo,hi])
             addresses.append((*ijk,*sub))
             main_area.append(area)
@@ -103,10 +128,12 @@ def compile_graph(case):
     width = boxes[:,1]-boxes[:,0]
     volume = width.prod(1)
     area = np.asarray(main_area)
-    frac_pv = np.asarray(secondary_pv)+area*m.width_m*m.porosity
+    slots = np.maximum(owners,0)
+    aperture,porosity,kw = np.array([(f.width_m,f.porosity,f.kw) for _,_,f in planes])[slots].T
+    frac_pv = np.asarray(secondary_pv)+area*aperture*porosity
     if np.any(volume<=0) or np.any(frac_pv/volume+b.por_m>1):
         raise ValueError("Invalid cell volume or combined pore fraction")
-    kf = (np.array(secondary_kv)+area[:,None]*m.kw*[0.,1.,1.])/volume[:,None]
+    kf = (np.array(secondary_kv)+area[:,None]*kw[:,None]*[0.,1.,1.])/volume[:,None]
     km = np.array([b.kx_m,b.ky_m,b.kz_m])
     n = len(boxes)
     km = np.broadcast_to(km,(n,3))
@@ -138,27 +165,35 @@ def compile_graph(case):
         kinds.append("mf")
 
     # Horizontal x-directed well, half-open ownership at y/z boundaries.
-    perfs = np.flatnonzero((area>0) & np.all((boxes[:,0,1:]<=mid[1:]) &
-                                              (mid[1:]<boxes[:,1,1:]),axis=1))
-    if len(perfs)!=len(columns):
+    if len(perf_by_plane)!=len(planes):
         raise ValueError("Expected one perforation per cluster")
+    perfs = np.array([perf_by_plane[q] for q in range(len(planes))])
+    well_ids = np.array([i for i,_,_ in planes],np.int32)
+    radius = np.array([w.control.radius for w in pad])[well_ids]
+    trajectories = np.array([[[x,w.y,w.z] for x in (w.start,w.end)] for w in pad])
     dx,dy,dz = width[perfs].T
     ky,kz = kf[perfs,1:].T
     r = np.sqrt(kz/ky)
     re = .28*np.sqrt(r*dy**2+dz**2/r)/(np.sqrt(r)+1/np.sqrt(r))
-    if np.any(re<=case.well.radius):
+    if np.any(re<=radius):
         raise ValueError("Peaceman radius must exceed well radius")
-    wi = 2*np.pi*dx*np.sqrt(ky*kz)/np.log(re/case.well.radius)
+    wi = 2*np.pi*dx*np.sqrt(ky*kz)/np.log(re/radius)
     static = dict(pv=pv,depth=depth,satnum=satnum,edge_index=np.asarray(edges).T.copy(),
                   trans=np.asarray(trans),edge_kind=np.array(kinds),perfs=frac[perfs],wi=wi,
                   permeability=np.vstack((km,kf[active])))
     geometry = dict(boxes=boxes[host],domain=tags,host=host,ijk_local=addresses[host],
-                    main_area=area,main_kv=area*m.kw,secondary_pv=secondary_pv,
+                    main_area=area,main_kv=area*kw,secondary_pv=secondary_pv,
                     dfn_area=np.asarray(areas),dfn_polygons=np.asarray(polys,float).reshape(-1,4,3),
                     dfn_family=np.asarray(labels,dtype="U8"),cluster_x=stages,
-                    trajectory=[[x,*mid[1:]] for x in (0.,size[0])],
-                    perforations=frac[perfs],perf_xyz=[[x,*mid[1:]] for x in stages],
+                    trajectory=trajectories[0],
+                    perforations=frac[perfs],perf_xyz=np.column_stack((stages,centers)),
                     perf_ijk=addresses[perfs],peaceman_radius=re)
+    if case.wells:
+        names = np.array([w.name for w in pad])
+        static.update(perf_well=well_ids,well_names=names)
+        geometry.update(trajectories=trajectories,well_names=names,perf_well=well_ids,
+                        main_well=np.where(np.asarray(owners)>=0,well_ids[slots],-1),
+                        fracture_half=half,fracture_kw=np.array([f.kw for _,_,f in planes]))
     return static,geometry
 
 

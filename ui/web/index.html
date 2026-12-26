@@ -1,11 +1,13 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>miniSim Display</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pad.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head><body>
 <aside>
 <header><b>mini<span>Sim</span> Display</b> <small id="model">OIL / WATER</small></header>
 <section><button id="open" disabled title="Open .dat or manifest.json">Open .dat</button><button id="load" disabled>Load results</button></section>
+<button id="pad" disabled>Frac Studio · Parallel wells</button>
 <select id="library" aria-label="Open bundled miniSim case" disabled><option value="">Choose a case…</option></select>
 <strong id="filename">Case editor</strong>
 <div id="editor"></div>

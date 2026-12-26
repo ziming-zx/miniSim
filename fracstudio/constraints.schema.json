@@ -35,6 +35,22 @@
         "center_width":{"$ref":"#/$defs/positive"}, "min_side_pore_fraction":{"$ref":"#/$defs/fraction"}
       }
     },
+    "wells": {
+      "type":"array","items":{
+        "type":"object","additionalProperties":false,
+        "required":["name","x_start","length","y","layer"],
+        "properties":{
+          "name":{"$ref":"#/$defs/name"},"active":{"type":"boolean"},
+          "x_start":{"$ref":"#/$defs/nonnegative"},"length":{"$ref":"#/$defs/positive"},
+          "y":{"$ref":"#/$defs/positive"},"layer":{"$ref":"#/$defs/count"},
+          "radius":{"$ref":"#/$defs/positive"},"bhp_min":{"type":"number","minimum":100000},
+          "target_rate":{"$ref":"#/$defs/positive"},"stage_spacing":{"$ref":"#/$defs/positive"},
+          "cluster_spacing":{"$ref":"#/$defs/positive"},"seed":{"type":"integer","minimum":0},
+          "length_variation":{"$ref":"#/$defs/fraction"},"conductivity_variation":{"$ref":"#/$defs/fraction"},
+          "main":{"$ref":"#/properties/main","not":{"required":["method"]}}
+        }
+      }
+    },
     "well": {
       "type":"object","additionalProperties":false,
       "properties":{
@@ -44,7 +60,7 @@
         "dt_max":{"$ref":"#/$defs/positive"},
         "events":{"type":"array","items":{
           "type":"object","additionalProperties":false,"required":["time","well","action"],
-          "properties":{"time":{"type":"number","minimum":0},"well":{"const":"H1"},
+          "properties":{"time":{"type":"number","minimum":0},"well":{"$ref":"#/$defs/name"},
             "action":{"enum":["OPEN","SHUT","RATE","BHP"]},"value":{"$ref":"#/$defs/positive"}},
           "if":{"properties":{"action":{"enum":["RATE","BHP"]}}},
           "then":{"required":["value"]},"else":{"not":{"required":["value"]}}
@@ -79,6 +95,7 @@
     }
   },
   "$defs":{
+    "name":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_]{0,15}$"},
     "count":{"type":"integer","minimum":1},
     "positive":{"type":"number","exclusiveMinimum":0},
     "nonnegative":{"type":"number","minimum":0},

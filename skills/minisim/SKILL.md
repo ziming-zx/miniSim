@@ -1,10 +1,17 @@
 ---
 name: minisim
-description: Run miniSim two-phase, black-oil and fractured models, audit conservation and compare solvers.
+description: Build, run and verify miniSim reservoir simulations. Use for Black Oil, oil-water or compositional flow, PVTStudio fluid studies, fracStudio fractured well pads, schedules and solver comparisons.
 ---
 
-Use an installed miniSim wheel or install the checkout with `python -m pip install -e .`. Use `python -m minisim --help`. For EOS flow follow minisim-compositional. Keep input data local and use fresh output directories.
+# miniSim
 
-Start with `cases/black_oil_depletion.dat` in the checkout. Check the source deck, units, well targets, report times and sidecars. For the SI graph example run `python -m minisim.fracstudio build cases/fracture.json --out graph` and use graph/graph.dat. Rebuild after changing geometry or fracture properties.
+Work in the requested checkout with the target Python environment. Identify the deck, units, requested outputs and end time. If asked only for analysis, inspect existing results first. Use `python -m minisim --help` to check the installation. From a source checkout install with `python -m pip install -e .` if needed.
 
-Run `python -m minisim <deck> --check`, then `python -m minisim <deck> --solver direct --out <new-folder>`. In Python use `minisim.read_case(path)` and `minisim.run(path, output, solver="direct")`. Check exit status before consuming results.npz. Verify final day, accepted steps, rejected attempts, finite fields and balance_peak. In the checkout run `python skills/minisim/scripts/check_run.py <results.npz> --days <end>`. Report units and the peak error. Hold inputs and tolerances fixed for comparisons.
+Read only the relevant guides. Combine them in workflow order.
+
+- [Black Oil](references/black-oil.md) for oil-water and three-phase decks, well events, solver comparisons and conservation checks.
+- [Compositional](references/compositional.md) for EOS flow, injection streams and component inventories.
+- [PVTStudio](references/pvtstudio.md) for standalone flash, fluid experiments and fluid.json generation before compositional flow.
+- [fracStudio](references/fracstudio.md) for single or parallel horizontal wells, DFN and grid refinement. Build the graph first, then use Black Oil for flow and reporting.
+
+Keep source inputs intact and run in fresh directories. Use the CLI for isolated runs. Check exit status, final time, finite results and component balance before reporting. Use scripts/check_run.py relative to this skill for Black Oil and oil-water archives only. Report units, assumptions, solver, rejected steps and artifact locations. Keep private inputs and external validation results out of shared artifacts.

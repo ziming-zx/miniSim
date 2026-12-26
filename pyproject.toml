@@ -23,13 +23,13 @@ package-dir = {minisim = "."}
 
 [tool.setuptools.package-data]
 "minisim" = [
+  "cases/MSHF_Parallel_3W/constraints.json",
   "cases/COMP_Depletion/COMP_Depletion.dat", "cases/COMP_Depletion/fluid.json",
   "cases/COMP_CO2/COMP_CO2.dat", "cases/COMP_CO2/fluid.json",
   "cases/COMP_Water/COMP_Water.dat", "cases/COMP_Water/fluid.json",
   "cases/COMP_Condensate/COMP_Condensate.dat", "cases/COMP_Condensate/fluid.json",
-  "skills/minisim/SKILL.md", "skills/minisim/scripts/check_run.py", "skills/minisim/agents/openai.yaml"
+  "skills/minisim/SKILL.md", "skills/minisim/references/*.md", "skills/minisim/scripts/check_run.py", "skills/minisim/agents/openai.yaml"
 ]
-"minisim.compositional" = ["skills/minisim-compositional/SKILL.md", "skills/minisim-compositional/agents/openai.yaml"]
 "minisim.core" = ["fast.cpp", "fluid_kernels.h", "build_fast.cmd", "variable.cpp", "build_variable.cmd"]
 "minisim.fracstudio" = ["constraints.schema.json"]
-"minisim.pvtstudio" = ["cases/binary.dat", "skills/minisim-pvt/SKILL.md", "skills/minisim-pvt/agents/openai.yaml", "batch.cpp", "build_batch.cmd"]
+"minisim.pvtstudio" = ["cases/binary.dat", "batch.cpp", "build_batch.cmd"]

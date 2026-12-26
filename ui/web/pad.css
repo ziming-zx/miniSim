@@ -1,0 +1,29 @@
+#pad{flex:none;margin:12px 20px 0;color:var(--accent)}
+#padEditor{border:1px solid #385167;background:#131e28;color:inherit;border-radius:12px;padding:0;width:min(1080px,96vw);max-width:96vw;max-height:94vh;box-shadow:0 20px 80px #0008}
+#padEditor::backdrop{background:#060c14b8}
+#padForm{display:flex;flex-direction:column;height:min(840px,92vh)}
+.padHead,.padFoot{display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid var(--line);color:#a1b5c7}
+.padHead b{font-size:21px;color:#ecf6ff}
+.padHead button,.padFoot button{margin-left:auto}
+.padBody{display:grid;grid-template-columns:56% 44%;min-height:0;flex:1}
+.padBody>div{padding:0 20px 18px;overflow:auto}
+#padInputs{border-right:1px solid var(--line)}
+#padEditor h3{font-weight:600;font-size:15px;margin:16px 0 10px}
+#padEditor p{color:#a6bbcc;font-size:13px;line-height:1.45;margin:9px 0}
+#padMethod{margin-bottom:10px}
+#padEditor .fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-items:end}
+#padEditor .lateral{grid-template-columns:20px repeat(4,minmax(0,1fr)) .7fr;align-items:center}
+#padEditor .event{grid-template-columns:repeat(4,minmax(0,1fr)) 32px;margin:9px 0}
+.event button{grid-column:5;padding:6px}
+.padCard{border:1px solid #2a3e50;border-radius:7px;background:#192735;padding:10px;margin-bottom:8px}
+#padEditor label{font-size:12px;display:block;color:#acc1d2}
+#padEditor input:not([type=checkbox]),#padEditor select{margin-top:4px;display:block;color:#e0ebf4;font-size:14px;width:100%;padding:7px 6px;border-radius:5px;border:1px solid #384f60;background:#0e1821}
+#padEditor input:focus{outline:1px solid #53dfbe}
+#padEditor summary{color:#75d9c2;font-size:13px;padding:8px 0;cursor:pointer}
+#padEditor details{margin:5px 0 0;padding:0;background:none;border:none}
+#padMap{background:#0c161f;width:100%;border-radius:8px}
+#padLegend{display:grid;gap:7px;padding:14px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+#padEditor #padNote.error{color:#ffae8e}
+.padFoot{border-top:1px solid var(--line);border-bottom:0}
+.padFoot label{width:42%}
+#padBuild{background:var(--accent);color:#09271f;font-weight:600}

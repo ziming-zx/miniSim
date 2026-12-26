@@ -1,0 +1,230 @@
+{
+  "box": {
+    "shape": [
+      19,
+      17,
+      3
+    ],
+    "size": [
+      380.0,
+      255.0,
+      18.0
+    ],
+    "top": 2400.0,
+    "por_m": 0.08,
+    "kx_m": 9.869233000000001e-19,
+    "ky_m": 7.895386400000001e-19,
+    "kz_m": 1.48038495e-19,
+    "block_lengths": [
+      6.0,
+      8.0,
+      9.0
+    ],
+    "layer_k_scale": []
+  },
+  "main": {
+    "method": "lgr",
+    "n_stages": 3,
+    "clusters_per_stage": 2,
+    "half_length": 27.0,
+    "height": 18.0,
+    "width_m": 0.003,
+    "porosity": 0.35,
+    "kf_mD": 15000.0,
+    "conductivity": null
+  },
+  "natural": {
+    "mode": "simple",
+    "pore_fraction": 0.00018,
+    "permeability": 3.9476932e-17,
+    "seed": 71,
+    "count": 140,
+    "length": 55.0,
+    "height": 13.0,
+    "aperture": 0.00045,
+    "k_plane": 3.9476932e-13,
+    "falloff_m": 0.0,
+    "min_dfn_pore_fraction": 1e-06
+  },
+  "induced": {
+    "mode": "dfn",
+    "pore_fraction": 0.00018,
+    "permeability": 3.9476932e-17,
+    "seed": 97,
+    "count": 90,
+    "length": 55.0,
+    "height": 13.0,
+    "aperture": 0.00045,
+    "k_plane": 3.9476932e-13,
+    "falloff_m": 15.0,
+    "min_dfn_pore_fraction": 1e-06
+  },
+  "lgr": {
+    "spacing": "logarithmic",
+    "cells_i": 5,
+    "center_width": 0.1,
+    "cells_j": 1,
+    "cells_k": 1,
+    "min_side_pore_fraction": 1e-06
+  },
+  "well": {
+    "radius": 0.07,
+    "bhp_min": 14000000.0,
+    "target_rate": 6.944444444444444e-05,
+    "duration": 1036800.0,
+    "report_steps": 6,
+    "dt_init": 43.2,
+    "dt_max": 86400.0,
+    "events": [
+      {
+        "time": 345600.0,
+        "well": "H2",
+        "action": "SHUT"
+      },
+      {
+        "time": 604800.0,
+        "well": "H2",
+        "action": "OPEN"
+      }
+    ]
+  },
+  "pvt": {
+    "PVTO": [
+      [
+        0,
+        100000.0,
+        1.015,
+        0.004
+      ],
+      [
+        45,
+        10000000.0,
+        1.125,
+        0.00255
+      ],
+      [
+        100,
+        20000000.0,
+        1.255,
+        0.0017
+      ],
+      [
+        162,
+        30000000.0,
+        1.395,
+        0.00123
+      ],
+      [
+        230,
+        40000000.0,
+        1.545,
+        0.00098
+      ]
+    ],
+    "PVDG": [
+      [
+        100000.0,
+        1.16,
+        1.1e-05
+      ],
+      [
+        10000000.0,
+        0.0101,
+        1.5e-05
+      ],
+      [
+        20000000.0,
+        0.0053,
+        2e-05
+      ],
+      [
+        30000000.0,
+        0.004,
+        2.6e-05
+      ],
+      [
+        40000000.0,
+        0.0032,
+        3.2e-05
+      ]
+    ],
+    "PVTW": [
+      20000000.0,
+      1.02,
+      4e-10,
+      0.0005
+    ],
+    "DENSITY": [
+      845.0,
+      1000.0,
+      0.82
+    ],
+    "COMP_OIL": 1.2e-09,
+    "CMU": 6e-09,
+    "PINIT": 24000000.0,
+    "RSINIT": 100.0,
+    "SWINIT": 0.24
+  },
+  "scal_regions": [
+    {
+      "swc": 0.18,
+      "sor": 0.18,
+      "sgc": 0.0,
+      "ko": 0.85,
+      "kw": 0.36,
+      "kg": 0.8,
+      "no": 2.0,
+      "nw": 2.0,
+      "ng": 2.0,
+      "pcow": 120000.0,
+      "pcgo": 0.0
+    },
+    {
+      "swc": 0.0,
+      "sor": 0.0,
+      "sgc": 0.0,
+      "ko": 1.0,
+      "kw": 1.0,
+      "kg": 1.0,
+      "no": 1.0,
+      "nw": 1.0,
+      "ng": 1.0,
+      "pcow": 0.0,
+      "pcgo": 0.0
+    }
+  ],
+  "sw_frac": 0.08,
+  "wells": [
+    {
+      "name": "H1",
+      "x_start": 30.0,
+      "length": 320.0,
+      "y": 47.5,
+      "layer": 2
+    },
+    {
+      "name": "H2",
+      "x_start": 60.0,
+      "length": 260.0,
+      "y": 127.5,
+      "layer": 2,
+      "main": {
+        "n_stages": 2,
+        "half_length": 32.0,
+        "kf_mD": 12000.0
+      },
+      "target_rate": 5.787037037037037e-05
+    },
+    {
+      "name": "H3",
+      "x_start": 40.0,
+      "length": 300.0,
+      "y": 207.5,
+      "layer": 2,
+      "length_variation": 0.1,
+      "conductivity_variation": 0.15,
+      "seed": 304,
+      "bhp_min": 15000000.0
+    }
+  ]
+}
